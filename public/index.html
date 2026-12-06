@@ -3,6 +3,8 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101323">
+
 <title>Chetan App Converter</title>
 
 <style>
@@ -18,7 +20,7 @@ body {
 }
 
 header {
-    padding: 20px;
+    padding: 28px 15px;
     text-align: center;
     background: #191f3b;
     border-bottom: 1px solid #303957;
@@ -27,15 +29,17 @@ header {
 header h1 {
     color: #55d6ff;
     margin: 0;
+    font-size: 27px;
 }
 
 header p {
     color: #b8c2df;
+    font-size: 14px;
 }
 
 .container {
     max-width: 650px;
-    margin: 30px auto;
+    margin: 25px auto;
     padding: 15px;
 }
 
@@ -49,20 +53,29 @@ header p {
 
 h2 {
     color: #55d6ff;
+    font-size: 20px;
 }
 
 label {
     display: block;
     margin: 18px 0 8px;
+    font-size: 14px;
 }
 
-input {
+input:not([type="checkbox"]) {
     width: 100%;
     padding: 13px;
     border-radius: 8px;
     border: 1px solid #526080;
     background: #10172c;
     color: white;
+}
+
+input[type="checkbox"] {
+    accent-color: #087cf0;
+    width: 17px;
+    height: 17px;
+    vertical-align: middle;
 }
 
 button {
@@ -75,14 +88,17 @@ button {
     color: white;
     font-size: 16px;
     font-weight: bold;
+    cursor: pointer;
 }
 
-button:active {
-    background: #0055aa;
+button:disabled {
+    opacity: 0.6;
 }
 
 #status {
     margin-top: 15px;
+    padding: 12px;
+    border-radius: 8px;
     color: #55d6ff;
     overflow-wrap: anywhere;
 }
@@ -91,6 +107,23 @@ footer {
     text-align: center;
     padding: 25px;
     color: #9da9c8;
+    font-size: 13px;
+}
+
+.note {
+    color: #aebbd8;
+    font-size: 13px;
+    line-height: 1.6;
+}
+
+@media(max-width:480px) {
+    header h1 {
+        font-size: 23px;
+    }
+
+    .card {
+        padding: 17px;
+    }
 }
 </style>
 </head>
@@ -99,120 +132,169 @@ footer {
 
 <header>
     <h1>🚀 Chetan App Converter</h1>
-    <p>Convert Your Website & Games Into Android Apps</p>
+    <p>Convert Your Websites & Games Into Android Apps</p>
 </header>
 
-<div class="container">
+<main class="container">
 
-<div class="card">
+<section class="card">
     <h2>🌐 Website URL to APK</h2>
 
-    <label>Website URL</label>
+    <label for="websiteUrl">Website URL</label>
     <input type="url" id="websiteUrl"
     placeholder="https://example.com">
 
-    <label>App Name</label>
+    <label for="urlAppName">App Name</label>
     <input type="text" id="urlAppName"
-    placeholder="Enter App Name">
+    maxlength="50" placeholder="Enter App Name">
 
-    <label>App Icon</label>
+    <label for="urlIcon">App Icon</label>
     <input type="file" id="urlIcon"
     accept="image/png,image/jpeg,image/webp">
 
-    <button onclick="convertURL()">
+    <button id="urlButton" onclick="convertURL()">
         Convert Website to APK
     </button>
-</div>
+</section>
 
-<div class="card">
+<section class="card">
     <h2>📁 ZIP to APK</h2>
 
-    <label>Upload Website ZIP</label>
+    <label for="websiteZip">Upload Website ZIP</label>
     <input type="file" id="websiteZip"
-    accept=".zip">
+    accept=".zip,application/zip">
 
-    <label>App Name</label>
+    <label for="zipAppName">App Name</label>
     <input type="text" id="zipAppName"
-    placeholder="Enter App Name">
+    maxlength="50" placeholder="Enter App Name">
 
-    <label>App Icon</label>
+    <label for="zipIcon">App Icon</label>
     <input type="file" id="zipIcon"
     accept="image/png,image/jpeg,image/webp">
 
-    <button onclick="uploadZIP()">
-        Convert ZIP to APK
+    <button id="zipButton" onclick="uploadZIP()">
+        Upload Website ZIP
     </button>
-</div>
+</section>
 
-<div class="card">
+<section class="card">
     <h2>⚙️ App Settings</h2>
 
     <label>
-        <input type="checkbox" id="fullscreen" checked
-        style="width:auto">
+        <input type="checkbox" id="fullscreen" checked>
         Fullscreen Mode
     </label>
 
     <label>
-        <input type="checkbox" id="noAds" checked
-        style="width:auto">
-        No Ads in Generated App
+        <input type="checkbox" id="noAds" checked>
+        No Ads Added By Converter
     </label>
 
-    <p style="color:#aebbd8">
-        Generated apps will not include ads added by
-        Chetan App Converter.
+    <p class="note">
+        The converter will not intentionally insert its
+        own advertisements into generated apps.
     </p>
-</div>
+</section>
 
-<div id="status"></div>
+<div id="status" role="status" aria-live="polite"></div>
 
-</div>
+</main>
 
 <footer>
     © 2026 Chetan App Converter
 </footer>
 
 <script>
+const statusBox = document.getElementById("status");
+
+function showStatus(message) {
+    statusBox.textContent = message;
+}
+
+function validIcon(file) {
+    if (!file) return true;
+
+    const allowed = [
+        "image/png",
+        "image/jpeg",
+        "image/webp"
+    ];
+
+    return allowed.includes(file.type);
+}
+
 async function convertURL() {
-    const url = document.getElementById("websiteUrl").value;
-    const name = document.getElementById("urlAppName").value;
+    const url = document.getElementById("websiteUrl").value.trim();
+    const name = document.getElementById("urlAppName").value.trim();
+    const icon = document.getElementById("urlIcon").files[0];
 
     if (!url || !name) {
-        alert("Please enter Website URL and App Name");
+        showStatus("Please enter Website URL and App Name.");
         return;
     }
 
     try {
-        new URL(url);
+        const parsed = new URL(url);
+
+        if (!["http:", "https:"].includes(parsed.protocol)) {
+            throw new Error("Invalid protocol");
+        }
     } catch {
-        alert("Please enter a valid URL");
+        showStatus("Please enter a valid HTTP or HTTPS URL.");
         return;
     }
 
-    document.getElementById("status").innerText =
-    "Website details received. APK builder will be connected in the next steps.";
+    if (!validIcon(icon)) {
+        showStatus("Please select PNG, JPG or WEBP icon.");
+        return;
+    }
+
+    showStatus(
+        "Website details are valid. Automatic APK generation is not connected yet."
+    );
 }
 
 async function uploadZIP() {
     const file = document.getElementById("websiteZip").files[0];
-    const name = document.getElementById("zipAppName").value;
+    const name = document.getElementById("zipAppName").value.trim();
+    const icon = document.getElementById("zipIcon").files[0];
 
     if (!file || !name) {
-        alert("Please select ZIP file and enter App Name");
+        showStatus("Please select ZIP file and enter App Name.");
         return;
     }
 
     if (!file.name.toLowerCase().endsWith(".zip")) {
-        alert("Please select a ZIP file");
+        showStatus("Please select a ZIP file.");
         return;
     }
 
+    if (!validIcon(icon)) {
+        showStatus("Please select PNG, JPG or WEBP icon.");
+        return;
+    }
+
+    if (file.size > 100 * 1024 * 1024) {
+        showStatus("ZIP file must be smaller than 100 MB.");
+        return;
+    }
+
+    const button = document.getElementById("zipButton");
+    button.disabled = true;
+
     const formData = new FormData();
     formData.append("websiteZip", file);
+    formData.append("appName", name);
+    formData.append(
+        "fullscreen",
+        document.getElementById("fullscreen").checked
+    );
+    formData.append(
+        "noAds",
+        document.getElementById("noAds").checked
+    );
 
-    document.getElementById("status").innerText =
-    "Uploading ZIP...";
+    showStatus("Uploading ZIP...");
 
     try {
         const response = await fetch("/api/upload", {
@@ -222,11 +304,15 @@ async function uploadZIP() {
 
         const data = await response.json();
 
-        document.getElementById("status").innerText =
-        data.message;
+        if (!response.ok) {
+            throw new Error(data.message || "Upload failed.");
+        }
+
+        showStatus(data.message);
     } catch (error) {
-        document.getElementById("status").innerText =
-        "Upload failed. Please try again.";
+        showStatus("Error: " + error.message);
+    } finally {
+        button.disabled = false;
     }
 }
 </script>
